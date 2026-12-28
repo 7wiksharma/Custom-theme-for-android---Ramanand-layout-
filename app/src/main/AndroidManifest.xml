@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.VIBRATE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
  <queries>
   <intent><action android:name="android.intent.action.DIAL"/></intent>
   <intent><action android:name="android.media.action.STILL_IMAGE_CAMERA"/></intent>
@@ -26,6 +28,14 @@
   <receiver android:name=".Dock" android:exported="false" android:label="RAMA · Shortcuts">
    <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/dock"/>
+  </receiver>
+  <service android:name=".Vani" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+  <service android:name=".Light" android:label="RAMA edge lighting" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+   <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+  </service>
+  <receiver android:name=".PlayerWidget" android:label="RAMA · Guru Vani" android:exported="false">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/vani"/>
   </receiver>
  </application>
 </manifest>

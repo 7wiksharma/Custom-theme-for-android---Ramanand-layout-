@@ -41,8 +41,12 @@ public class Main extends Activity {
    int n=(s.p.getInt("phase",0)+1)%5;s.p.edit().putInt("phase",n).apply();
    ((TextView)v).setText("Sky  ·  "+labels[n]);preview.invalidate();
   });
-  option("Battery halo","meter",1,new String[]{"Off","Ring","Ring + percent"});
+  option("Battery halo","meter",1,new String[]{"Off","Ring","Ring + percent","108 beads"});
   option("Accent","accent",0,new String[]{"Temple gold","Saffron","Cream","Tulsi"});
+  toggle("Charging glow","glow",true);
+  toggle("Camera activity pill","pill",true);
+  option("Pill position","offset",0,new String[]{"Top","Lower","Below status bar"});
+  new Studio(this).tools();
   toggle("Show verse on wallpaper","verseVisible",true);
   button("Enter full-screen Jap",v->startActivity(new Intent(this,Focus.class)));
   if(Build.VERSION.SDK_INT>=33)button("Add Naam Jap to Quick Settings",v->{
@@ -70,7 +74,7 @@ public class Main extends Activity {
   }
   updateStyles();
   option("Icon frame","shape",0,new String[]{"Circle","Rounded square","None"});
-  toggle("Use initials instead of app icons","letters",false);
+  option("Icon style","style",s.p.getBoolean("letters",false)?1:2,new String[]{"Original","Initials","Line art"});
   button("3    Add shortcut bar to Home",v->{
    AppWidgetManager m=AppWidgetManager.getInstance(this);
    if(!m.isRequestPinAppWidgetSupported()||!m.requestPinAppWidget(new ComponentName(this,Dock.class),null,null))note("Long press Home → Widgets → RAMA → Shortcuts");
@@ -88,6 +92,10 @@ public class Main extends Activity {
   button("Open Drik Panchang in browser  ↗",v->open(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.drikpanchang.com/"))));
  }
 
+ @Override protected void onActivityResult(int req,int result,Intent data){
+  super.onActivityResult(req,result,data);
+  if(req==31&&result==RESULT_OK&&data!=null&&data.getData()!=null)new Studio(this).selected(data.getData());
+ }
  final ImageView[] icons=new ImageView[4];
  void updateStyles(){
   preview.invalidate();

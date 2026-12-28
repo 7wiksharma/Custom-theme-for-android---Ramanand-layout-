@@ -11,12 +11,19 @@ public class Sky extends WallpaperService {
   final Handler h=new Handler(Looper.getMainLooper());
   final State s=new State(Sky.this);
   boolean visible;
-  public void onCreate(SurfaceHolder holder){super.onCreate(holder);s.p.registerOnSharedPreferenceChangeListener(this);setOffsetNotificationsEnabled(false);}
-  public void onVisibilityChanged(boolean v){visible=v;run();}
+  final BroadcastReceiver power=new BroadcastReceiver(){
+   public void onReceive(Context c,Intent i){run();}
+  };
+  public void onCreate(SurfaceHolder holder){super.onCreate(holder);s.p.registerOnSharedPreferenceChangeListener(this);setOffsetNotificationsEnabled(false);
+   IntentFilter f=new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+   if(Build.VERSION.SDK_INT>=33)registerReceiver(power,f,Context.RECEIVER_NOT_EXPORTED);
+   else registerReceiver(power,f);
+  }
+  public void onVisibilityChanged(boolean v){visible=v;if(v)Light.screens.add(this);else Light.screens.remove(this);run();}
   public void onSurfaceChanged(SurfaceHolder sh,int fmt,int w,int height){run();}
   public void onSurfaceDestroyed(SurfaceHolder sh){visible=false;h.removeCallbacks(this);super.onSurfaceDestroyed(sh);}
-  public void onDestroy(){h.removeCallbacks(this);s.p.unregisterOnSharedPreferenceChangeListener(this);super.onDestroy();}
-  public void onSharedPreferenceChanged(SharedPreferences p,String key){if(java.util.Arrays.asList("phase","vani","accent","meter","verseVisible").contains(key))run();}
+  public void onDestroy(){unregisterReceiver(power);Light.screens.remove(this);h.removeCallbacks(this);s.p.unregisterOnSharedPreferenceChangeListener(this);super.onDestroy();}
+  public void onSharedPreferenceChanged(SharedPreferences p,String key){if(key!=null&&!key.startsWith("ram")&&!key.startsWith("guru"))run();}
   public void run(){
    h.removeCallbacks(this);
    if(!visible)return;
@@ -26,13 +33,18 @@ public class Sky extends WallpaperService {
     try{c=sh.lockCanvas();if(c!=null)drawSky(c,s,c.getWidth(),c.getHeight());}
     finally{if(c!=null)sh.unlockCanvasAndPost(c);}
    }
-   h.postDelayed(this,60100-System.currentTimeMillis()%60000);
+   boolean pulse=SystemClock.elapsedRealtime()-Light.last<3600;
+   boolean glow=s.p.getBoolean("glow",true)&&s.battery!=null&&s.battery.isCharging();
+   h.postDelayed(this,pulse?80:glow?150:60100-System.currentTimeMillis()%60000);
   }
  }
  static void drawSky(Canvas c,State state,float w,float h){
   int t=state.phase();
   int[][] colors={{0xff100f2c,0xff464277,0xfff79a62,0xff17132b},{0xfff8eed9,0xfff4d7a4,0xffffae44,0xff402318},{0xff29101e,0xff872631,0xfffa762f,0xff200b14},{0xff000000,0xff060812,0xff49301f,0xff000000}};
-  int[] a=colors[t];
+  int date=Aura.festival(state);
+  int[] a=colors[t].clone();
+  if(date!=0){a[2]=Festival.COLORS[date];a[1]=new int[]{0,0xff164339,0xff924922,0xff851f19}[date];}
+  if(date!=0 && t==1)a[0]=0xff241622;
   c.save();c.scale(w/1080,h/2400);
   Paint p=new Paint(3);
   p.setShader(new LinearGradient(0,0,0,1650,new int[]{a[0],a[1],a[2],a[3]},new float[]{0,.36f,.55f,1},Shader.TileMode.CLAMP));
@@ -61,13 +73,20 @@ public class Sky extends WallpaperService {
   }
   int level=state.battery==null?-1:state.battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
   int meter=state.p.getInt("meter",1);
-  if(meter!=0 && level>=0 && level<=100){
+  boolean day=t==1&&date==0;
+  if(meter==3 && level>=0 && level<=100){
+   for(int i=0;i<108;i++){
+    double angle=i*Math.PI/54;
+    p.setColor(i<Festival.beads(level)?(day?0xff784416:Dock.ink(state)):0x66847b70);
+    c.drawCircle(540+114*(float)Math.sin(angle),327-114*(float)Math.cos(angle),2.55f,p);
+   }
+  }else if(meter!=0 && level>=0 && level<=100){
    p.setStyle(Paint.Style.STROKE);
    p.setStrokeWidth(8);
    p.setStrokeCap(Paint.Cap.ROUND);
    p.setColor(0x55312823);
    c.drawCircle(540,327,108,p);
-   p.setColor(t==1?0xff784416:Dock.ink(state));
+   p.setColor(day?0xff784416:Dock.ink(state));
    c.drawArc(432,219,648,435,-90,3.6f*level,false,p);
    if(meter==2){
     p.setStyle(Paint.Style.FILL);
@@ -76,7 +95,8 @@ public class Sky extends WallpaperService {
     c.drawText(level+"%",540,479,p);
    }
   }
-  int ink=t==1?0xff552e19:0xfff4ead5;
+  int ink=day?0xff552e19:0xfff4ead5;
+  Aura.render(c,state,level,Dock.ink(state),date);
   p.setColor(ink);p.setStrokeWidth(10);p.setStrokeCap(Paint.Cap.ROUND);p.setStyle(Paint.Style.STROKE);
   Path m=new Path();m.moveTo(500,267);m.lineTo(500,328);m.quadTo(500,370,540,387);m.quadTo(580,370,580,328);m.lineTo(580,267);c.drawPath(m,p);
   p.setColor(0xffe86a1c);c.drawLine(540,272,540,345,p);

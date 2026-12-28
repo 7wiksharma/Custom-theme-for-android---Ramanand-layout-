@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/card">
+ <TextView android:id="@+id/vTitle" android:text="गुरु वाणी" android:textSize="17sp" android:textColor="#F4EAD5" android:gravity="center" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+ <TextView android:id="@+id/vPlay" android:text="▶   Play" android:textSize="15sp" android:textColor="#EAC371" android:gravity="center" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+</LinearLayout>

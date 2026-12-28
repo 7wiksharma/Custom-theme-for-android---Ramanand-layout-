@@ -43,7 +43,9 @@ public class Dock extends AppWidgetProvider {
             canvas.drawRoundRect(14,14,166,166,radius,radius,p);
         }
         String title=name(s,i);
-        if (!s.p.getBoolean("letters",false)) {
+        int style=s.p.getInt("style",s.p.getBoolean("letters",false)?1:2);
+        if(style==2 && Glyph.draw(canvas,p,s.p.getString("app"+i,title)))return b;
+        if (style==0) {
             try {
                 Drawable d;
                 if (i==3 && !s.p.contains("app3")) {

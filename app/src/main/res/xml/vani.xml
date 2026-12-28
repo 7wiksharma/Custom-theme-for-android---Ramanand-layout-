@@ -1,0 +1,1 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="185dp" android:minHeight="48dp" android:minResizeWidth="160dp" android:targetCellWidth="3" android:targetCellHeight="1" android:resizeMode="horizontal" android:updatePeriodMillis="0" android:initialLayout="@layout/vani" android:widgetCategory="home_screen"/>

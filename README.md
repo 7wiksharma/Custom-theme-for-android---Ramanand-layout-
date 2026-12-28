@@ -15,3 +15,20 @@ Sky.java draws the river, State.java holds palettes selection, verse and countin
 - Open full-screen Jap from RAMA, the fourth default shortcut or the Naam Jap Quick Settings tile. Swipe from an edge to briefly reveal system bars, or tap Finish session. The ring shares counts with the existing Mala widget. Android may require unlock.
 - Moto Launcher and Android retain control of system icons and buttons. No accessibility service, overlay or root access required.
 - GitHub Actions creates a debug APK with a temporary signing key. Android requires the same signing certificate to update. Uninstalling clears local counts.
+
+## RAMA 2.0
+Choose Apply live wallpaper in RAMA. Android decides whether it can be shared with the lock screen. Visual effects appear on visible wallpaper only. No overlay service or accessibility permission is used.
+
+- Battery halo → 108 beads maps battery percentage to a 108-point arc. Charging glow animates the Tilak. The optional camera pill shows battery and status. Choose one of three vertical positions to fit the device.
+- Notification edge lighting → Test on Home. For real alerts, select apps, enable pulses and grant notification access separately. Android grants broad notification visibility. RAMA only checks the source package and ongoing flag on posted notifications. No notification payload is stored. Revoke access in Android notification settings when finished.
+- Shortcut bar → Icon style → Line art uses custom glyphs in the RAMA widget. Unrecognized apps fall back to initials.
+- Monthly calendar shows completed malas for the selected mantra. Tap a date for both counters.
+- Guru Vani → Choose recording opens the system audio picker. Select one file at a time, play or pause in RAMA, the pinned widget or system media controls. Paused sessions stop after five minutes. Forget recording releases the saved file permission and leaves the original intact.
+- Festival previews stay selected until Automatic or Off. Saved dates follow the phone's local date. Edit dates for local practice and future years. These are visual themes, not fasting advice. The 2027 presets use [Indore Ekadashi dates](https://www.kalpanchang.in/vrat/ekadashi/indore/2027) with the listed Vaishnava alternatives and Drik Panchang's [Ram Navami](https://www.drikpanchang.com/dashavatara/rama-navami/rama-navami-date-time.html) and [Hanuman Jayanti](https://www.drikpanchang.com/festivals/hanuman-jayanti/hanuman-jayanti-date-time.html) dates for North India.
+
+Run the standalone checks with JDK 17 from the repository root.
+
+```sh
+javac -d build/checks app/src/main/java/in/satwik/rama/Festival.java checks/CalendarCheck.java
+java -ea -cp build/checks in.satwik.rama.CalendarCheck
+```
