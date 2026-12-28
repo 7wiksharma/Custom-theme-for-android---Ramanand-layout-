@@ -16,7 +16,7 @@ public class Sky extends WallpaperService {
   public void onSurfaceChanged(SurfaceHolder sh,int fmt,int w,int height){run();}
   public void onSurfaceDestroyed(SurfaceHolder sh){visible=false;h.removeCallbacks(this);super.onSurfaceDestroyed(sh);}
   public void onDestroy(){h.removeCallbacks(this);s.p.unregisterOnSharedPreferenceChangeListener(this);super.onDestroy();}
-  public void onSharedPreferenceChanged(SharedPreferences p,String key){if("phase".equals(key)||"vani".equals(key))run();}
+  public void onSharedPreferenceChanged(SharedPreferences p,String key){if(java.util.Arrays.asList("phase","vani","accent","meter","verseVisible").contains(key))run();}
   public void run(){
    h.removeCallbacks(this);
    if(!visible)return;
@@ -59,15 +59,32 @@ public class Sky extends WallpaperService {
    p.setColor(0xffffcc77);p.setAlpha((int)(185*(1-v)));p.setStrokeWidth(1+r.nextFloat()*4);
    c.drawLine(x-20,1040+v*216,x+20,1040+v*216,p);
   }
+  int level=state.battery==null?-1:state.battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+  int meter=state.p.getInt("meter",1);
+  if(meter!=0 && level>=0 && level<=100){
+   p.setStyle(Paint.Style.STROKE);
+   p.setStrokeWidth(8);
+   p.setStrokeCap(Paint.Cap.ROUND);
+   p.setColor(0x55312823);
+   c.drawCircle(540,327,108,p);
+   p.setColor(t==1?0xff784416:Dock.ink(state));
+   c.drawArc(432,219,648,435,-90,3.6f*level,false,p);
+   if(meter==2){
+    p.setStyle(Paint.Style.FILL);
+    p.setTextAlign(Paint.Align.CENTER);
+    p.setTextSize(36);
+    c.drawText(level+"%",540,479,p);
+   }
+  }
   int ink=t==1?0xff552e19:0xfff4ead5;
   p.setColor(ink);p.setStrokeWidth(10);p.setStrokeCap(Paint.Cap.ROUND);p.setStyle(Paint.Style.STROKE);
   Path m=new Path();m.moveTo(500,267);m.lineTo(500,328);m.quadTo(500,370,540,387);m.quadTo(580,370,580,328);m.lineTo(580,267);c.drawPath(m,p);
   p.setColor(0xffe86a1c);c.drawLine(540,272,540,345,p);
   p.setStyle(Paint.Style.FILL);p.setColor(ink);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(125);p.setTypeface(Typeface.SERIF);
-  c.drawText("श्री सीताराम",540,565,p);
+  c.drawText("श्री सीताराम",540,600,p);
   p.setColor(0xfff4ead5);
   int i=0;
-  for(String line:state.verse().split("\n")){
+  if(state.p.getBoolean("verseVisible",true))for(String line:state.verse().split("\n")){
    p.setTextSize(i==0?55:36);
    if(p.measureText(line)>938)p.setTextSize(p.getTextSize()*938/p.measureText(line));
    c.drawText(line,540,1330+70*i++,p);if(i==2)break;

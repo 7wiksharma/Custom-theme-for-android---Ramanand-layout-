@@ -4,7 +4,8 @@ import android.os.*;
 import java.time.*;
 class State {
  final SharedPreferences p;
- State(Context c){p=c.getSharedPreferences("sadhana",0);}
+ final BatteryManager battery;
+ State(Context c){battery=c.getSystemService(BatteryManager.class);p=c.getSharedPreferences("sadhana",0);}
  String key(){return p.getBoolean("selectedGuru",false)?"guru":"ram";}
  String name(){return key().equals("guru")?"गुरु मंत्र":"राम नाम";}
  void toggle(){p.edit().putBoolean("selectedGuru",key().equals("ram")).apply();}

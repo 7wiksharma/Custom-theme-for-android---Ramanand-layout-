@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tray" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/card">
+ <ImageView android:id="@+id/slot0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/tilak"/>
+ <ImageView android:id="@+id/slot1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/tilak"/>
+ <ImageView android:id="@+id/slot2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/tilak"/>
+ <ImageView android:id="@+id/slot3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/tilak"/>
+</LinearLayout>

@@ -8,3 +8,10 @@ One Android app, API 26+, Java and Android framework only. Open this directory i
 5. To remove, choose a different wallpaper first and drag the widget to Remove. No launcher change needed.
 
 Sky.java draws the river, State.java holds palettes selection, verse and counting logic, Mala.java implements the widget, Main.java is the setup screen. No internet permission, trackers, backup or analytics. Verify at 107, 108, 109 and after mode changes on your handset.
+
+## Version 1.1
+- Under Shortcut bar, tap each of four slots to assign an installed launcher app. Long press to reset. Choose app icons or initials, circular or rounded frames, or no frame. Use Add shortcut bar to Home to pin this optional widget. It leaves Moto's dock and navigation controls in place.
+- Choose Temple gold, Saffron, Cream or Tulsi. The wallpaper meter wraps the Tilak with a battery arc, optionally showing percentage. Daytime uses a dark ink for contrast. Updates on visibility and roughly once per minute. Hide the verse independently.
+- Open full-screen Jap from RAMA, the fourth default shortcut or the Naam Jap Quick Settings tile. Swipe from an edge to briefly reveal system bars, or tap Finish session. The ring shares counts with the existing Mala widget. Android may require unlock.
+- Moto Launcher and Android retain control of system icons and buttons. No accessibility service, overlay or root access required.
+- GitHub Actions creates a debug APK with a temporary signing key. Android requires the same signing certificate to update. Uninstalling clears local counts.

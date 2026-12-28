@@ -5,6 +5,8 @@ import android.content.*;
 import android.graphics.*;
 import android.net.*;
 import android.os.*;
+import android.content.pm.*;
+import java.util.*;
 import android.view.*;
 import android.widget.*;
 public class Main extends Activity {
@@ -39,13 +41,41 @@ public class Main extends Activity {
    int n=(s.p.getInt("phase",0)+1)%5;s.p.edit().putInt("phase",n).apply();
    ((TextView)v).setText("Sky  ·  "+labels[n]);preview.invalidate();
   });
-  text("Tap Sky to cycle through colours.",13);
+  option("Battery halo","meter",1,new String[]{"Off","Ring","Ring + percent"});
+  option("Accent","accent",0,new String[]{"Temple gold","Saffron","Cream","Tulsi"});
+  toggle("Show verse on wallpaper","verseVisible",true);
+  button("Enter full-screen Jap",v->startActivity(new Intent(this,Focus.class)));
+  if(Build.VERSION.SDK_INT>=33)button("Add Naam Jap to Quick Settings",v->{
+   getSystemService(android.app.StatusBarManager.class).requestAddTileService(
+    new ComponentName(this,JapTile.class),"Naam Jap",android.graphics.drawable.Icon.createWithResource(this,R.drawable.tilak),
+    getMainExecutor(),result->note(result==2||result==1?"Tile available":"Open Quick Settings → Edit to add Naam Jap"));
+  });
+  else text("Quick Settings → Edit → Naam Jap",14);
   button("1    Apply live wallpaper",v->open(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(this,Sky.class))));
   button("2    Add Mala to home screen",v->{
    AppWidgetManager m=AppWidgetManager.getInstance(this);
    if(!m.isRequestPinAppWidgetSupported()||!m.requestPinAppWidget(new ComponentName(this,Mala.class),null,null))note("Long press Home → Widgets → RAMA");
   });
   text("Place the widget just above the dock. Tap the ring to count, the name to switch and the totals to return here.",14);
+  text("Shortcut bar",22);
+  text("Tap an icon to choose its app. Long press to restore the default.",14);
+  LinearLayout row=new LinearLayout(this);
+  root.addView(row,-1,dp(88));
+  for(int i=0;i<4;i++){
+   final int slot=i;
+   icons[i]=new ImageView(this);
+   row.addView(icons[i],new LinearLayout.LayoutParams(0,-1,1));
+   icons[i].setOnClickListener(v->choose(slot));
+   icons[i].setOnLongClickListener(v->{reset(slot);return true;});
+  }
+  updateStyles();
+  option("Icon frame","shape",0,new String[]{"Circle","Rounded square","None"});
+  toggle("Use initials instead of app icons","letters",false);
+  button("3    Add shortcut bar to Home",v->{
+   AppWidgetManager m=AppWidgetManager.getInstance(this);
+   if(!m.isRequestPinAppWidgetSupported()||!m.requestPinAppWidget(new ComponentName(this,Dock.class),null,null))note("Long press Home → Widgets → RAMA → Shortcuts");
+  });
+  text("Jap counter",22);
   stats=text("",18);ring=new ImageView(this);ring.setContentDescription("Count one chant");
   root.addView(ring,dp(200),dp(200));ring.setOnClickListener(v->{s.tap(this);refresh();});
   button("राम नाम   ⇄   गुरु मंत्र",v->{s.toggle();refresh();});
@@ -56,5 +86,47 @@ public class Main extends Activity {
   EditText input=new EditText(this);input.setText(s.p.getString("vani",""));input.setHint("One or two short lines");input.setMaxLines(2);root.addView(input,-1,-2);
   button("Save verse",v->{String str=input.getText().toString().trim();if(str.length()>120||str.split("\n").length>2){note("Use up to 120 characters and two lines");return;}s.p.edit().putString("vani",str).apply();preview.invalidate();note("Saved");});
   button("Open Drik Panchang in browser  ↗",v->open(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.drikpanchang.com/"))));
+ }
+
+ final ImageView[] icons=new ImageView[4];
+ void updateStyles(){
+  preview.invalidate();
+  for(int i=0;i<4;i++){
+   icons[i].setImageBitmap(Dock.icon(this,s,i));
+   icons[i].setContentDescription("Choose app for slot "+(i+1)+", currently "+Dock.name(s,i));
+  }
+  Dock.update(this);
+ }
+ void option(String label,String key,int fallback,String[] choices){
+  button(label+"  ·  "+choices[s.p.getInt(key,fallback)],v->{
+   new AlertDialog.Builder(this).setTitle(label).setItems(choices,(dialog,n)->{
+    s.p.edit().putInt(key,n).apply();
+    ((TextView)v).setText(label+"  ·  "+choices[n]);
+    updateStyles();
+   }).show();
+  });
+ }
+ void toggle(String label,String key,boolean fallback){
+  Switch sw=new Switch(this);
+  sw.setText(label+"   ");
+  sw.setMinHeight(dp(54));
+  sw.setChecked(s.p.getBoolean(key,fallback));
+  root.addView(sw);
+  sw.setOnCheckedChangeListener((v,on)->{s.p.edit().putBoolean(key,on).apply();updateStyles();});
+ }
+ void reset(int slot){
+  s.p.edit().remove("app"+slot).remove("label"+slot).apply();
+  updateStyles();
+ }
+ void choose(int slot){
+  PackageManager pm=getPackageManager();
+  List<ResolveInfo> apps=pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0);
+  String[] labels=new String[apps.size()];
+  for(int i=0;i<labels.length;i++)labels[i]=apps.get(i).loadLabel(pm).toString();
+  new AlertDialog.Builder(this).setTitle("Shortcut "+(slot+1)).setItems(labels,(dialog,index)->{
+   ActivityInfo a=apps.get(index).activityInfo;
+   s.p.edit().putString("label"+slot,labels[index]).putString("app"+slot,new ComponentName(a.packageName,a.name).flattenToString()).apply();
+   updateStyles();
+  }).setNeutralButton("Restore "+Dock.NAMES[slot],(dialog,which)->reset(slot)).show();
  }
 }
