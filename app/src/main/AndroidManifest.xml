@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.VIBRATE"/>
+ <application android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:label="RAMA" android:icon="@drawable/mark">
+  <activity android:name=".Main" android:exported="true">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <service android:name=".Sky" android:exported="true" android:permission="android.permission.BIND_WALLPAPER">
+   <intent-filter><action android:name="android.service.wallpaper.WallpaperService"/></intent-filter>
+   <meta-data android:name="android.service.wallpaper" android:resource="@xml/live"/>
+  </service>
+  <receiver android:name=".Mala" android:label="RAMA · Naam Jap" android:exported="false">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.DATE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
+  </receiver>
+ </application>
+</manifest>
